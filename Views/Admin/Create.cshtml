@@ -1,0 +1,164 @@
+@model CreateBookViewModel
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Sửa truyện" : "Thêm truyện";
+    Layout = "_AdminLayout";
+}
+
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+        <img src="/images/LemonInk.png?v=4" alt="LemonInk" class="admin-sidebar-logo" />
+        <span class="admin-sidebar-brand-badge">Admin</span>
+    </div>
+
+    <ul class="admin-nav">
+        <li class="admin-nav-section">Tổng quan</li>
+        <li>
+            <a href="/Admin" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                Dashboard
+            </a>
+        </li>
+        <li class="admin-nav-section">Nội dung</li>
+        <li>
+            <a href="/Admin/Create" class="admin-nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                @(isEdit ? "Sửa truyện" : "Thêm truyện mới")
+            </a>
+        </li>
+        <li>
+            <a asp-controller="AdminCategories" asp-action="Index" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+                Categories
+            </a>
+        </li>
+    </ul>
+
+    <div class="zen-sidebar-footer">
+        <a href="/" class="admin-nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Về trang chủ
+        </a>
+    </div>
+</aside>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div>
+            <h1 class="admin-topbar-title">@(isEdit ? "Sửa truyện" : "Thêm truyện")</h1>
+            <p class="admin-topbar-subtitle">@(isEdit ? "Cập nhật thông tin sách và thể loại hiển thị trên site." : "Upload PDF để hệ thống tự động trích xuất nội dung sách và hiển thị ngay trên trang đọc.")</p>
+        </div>
+        <div class="admin-topbar-actions">
+            <a href="/Admin" class="zen-btn zen-btn-ghost">Quay lại</a>
+        </div>
+    </div>
+
+    <div class="admin-form-card">
+        <form method="post"
+              enctype="multipart/form-data"
+              class="admin-form-grid"
+              asp-action="@(isEdit ? "Edit" : "Create")"
+              asp-route-id="@Model.Id">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@Model.Id" />
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="admin-validation-summary" style="grid-column: 1 / -1; background: #fee; border: 1px solid #fcc; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p style="color: #c00; margin: 4px 0;">@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <div class="admin-form-group admin-form-group-full">
+                <label for="Title" class="admin-form-label">Tên truyện</label>
+                <input type="text" id="Title" name="Title" class="admin-form-input" placeholder="Nhập tên truyện" value="@Model.Title" />
+            </div>
+
+            <div class="admin-form-group">
+                <label for="Category" class="admin-form-label">Thể loại</label>
+                @if (Model.AvailableCategories.Count > 0)
+                {
+                    <select id="Category" name="Category" class="admin-form-input">
+                        <option value="">Chọn category</option>
+                        @foreach (var category in Model.AvailableCategories)
+                        {
+                            <option value="@category" selected="@(string.Equals(Model.Category, category, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@category</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input type="text" id="Category" name="Category" class="admin-form-input" placeholder="Ví dụ: Trinh thám, Cổ trang..." value="@Model.Category" />
+                }
+                <span class="admin-form-help">Quản lý category tại <a asp-controller="AdminCategories" asp-action="Index">trang Categories</a>.</span>
+            </div>
+
+            <div class="admin-form-group">
+                <label for="Author" class="admin-form-label">Tác giả</label>
+                <input type="text" id="Author" name="Author" class="admin-form-input" placeholder="Tên tác giả" value="@Model.Author" />
+            </div>
+
+            <div class="admin-form-group admin-form-group-full">
+                <label for="Description" class="admin-form-label">Mô tả</label>
+                <textarea id="Description" name="Description" class="admin-form-textarea" rows="4" placeholder="Mô tả có thể để trống">@Model.Description</textarea>
+            </div>
+
+            <div class="admin-form-group admin-form-group-full">
+                <label for="ChapterMarkers" class="admin-form-label">Dấu mốc chương</label>
+                <textarea id="ChapterMarkers" name="ChapterMarkers" class="admin-form-textarea" rows="4" placeholder="Mỗi dòng là một mốc chương. Ví dụ:&#10;Chương 1|Khởi đầu&#10;Chương 2|Cuộc gặp gỡ">@Model.ChapterMarkers</textarea>
+                <span class="admin-form-help">Có thể dùng `Chương 1` hoặc `Chương 1|Tên chương`</span>
+            </div>
+
+            @if (!isEdit)
+            {
+                <div class="admin-form-group">
+                    <label for="PdfFile" class="admin-form-label">File PDF</label>
+                    <input type="file" id="PdfFile" name="PdfFile" accept=".pdf,application/pdf" class="admin-form-input admin-form-file" />
+                    <span class="admin-form-help">Chỉ nhận PDF, tối đa 25MB</span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label for="CoverImage" class="admin-form-label">Ảnh bìa</label>
+                    <input type="file" id="CoverImage" name="CoverImage" accept=".jpg,.jpeg,.png,.webp" class="admin-form-input admin-form-file" />
+                    <span class="admin-form-help">Chỉ nhận JPG, PNG, WEBP, tối đa 5MB</span>
+                </div>
+            }
+            else
+            {
+                <div class="admin-form-group">
+                    <label class="admin-form-label">File PDF hiện tại</label>
+                    @if (!string.IsNullOrWhiteSpace(Model.ExistingPdfFileName))
+                    {
+                        <span class="admin-form-help">@Model.ExistingPdfFileName</span>
+                    }
+                    else
+                    {
+                        <span class="admin-form-help">Chưa có file PDF</span>
+                    }
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label">Ảnh bìa hiện tại</label>
+                    @if (!string.IsNullOrWhiteSpace(Model.ExistingCoverFileName))
+                    {
+                        <span class="admin-form-help">@Model.ExistingCoverFileName</span>
+                    }
+                    else
+                    {
+                        <span class="admin-form-help">Chưa có ảnh bìa</span>
+                    }
+                </div>
+            }
+
+            <div class="admin-form-actions admin-form-group-full">
+                <button type="submit" class="zen-btn zen-btn-primary">
+                    @(isEdit ? "Lưu thay đổi" : "Tạo sách mới")
+                </button>
+                <a href="/Admin" class="zen-btn zen-btn-ghost">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

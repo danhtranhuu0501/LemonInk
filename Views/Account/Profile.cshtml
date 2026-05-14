@@ -1,0 +1,117 @@
+@{
+    ViewData["Title"] = "Hồ sơ";
+    var userName = ViewData["UserName"]?.ToString() ?? "Người dùng";
+    var userEmail = ViewData["UserEmail"]?.ToString() ?? "user@lemonink.com";
+    var initials = userName.Length >= 2 ? userName.Substring(0, 2).ToUpper() : userName.ToUpper();
+}
+
+<div class="zen-container">
+    <div class="zen-page-header zen-page-header-with-action">
+        <div>
+            <h1>Hồ sơ của bạn</h1>
+            <p>Quản lý tài khoản và nhịp đọc cá nhân.</p>
+        </div>
+        <a href="/Account/Logout" class="zen-btn zen-btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Đăng xuất
+        </a>
+    </div>
+
+    <div class="zen-profile-layout">
+        <aside class="zen-profile-sidebar">
+            <div class="zen-profile-card zen-profile-card-hero">
+                <div class="zen-profile-summary">
+                    <div class="zen-profile-avatar">@initials</div>
+                    <div>
+                        <h2 class="zen-profile-name">@userName</h2>
+                        <p class="zen-profile-email">@userEmail</p>
+                    </div>
+                </div>
+
+                <div class="zen-profile-pill">Reader</div>
+                <div class="zen-profile-meta-list">
+                    <div class="zen-profile-meta-item">
+                        <span class="zen-profile-meta-label">Vai trò</span>
+                        <span class="zen-profile-meta-value">Reader</span>
+                    </div>
+                    <div class="zen-profile-meta-item">
+                        <span class="zen-profile-meta-label">Trạng thái</span>
+                        <span class="zen-profile-meta-value">Đang hoạt động</span>
+                    </div>
+                </div>
+
+                <div class="zen-profile-actions">
+                    <a href="/Home/Settings" class="zen-btn zen-btn-primary">Tùy chỉnh</a>
+                    <a href="/Home/Bookmarks" class="zen-btn zen-btn-ghost">Đánh dấu</a>
+                </div>
+            </div>
+
+            <div class="zen-profile-card">
+                <div class="zen-profile-card-title">Lối tắt</div>
+                <div class="zen-profile-shortcuts">
+                    <a href="/Home/Library" class="zen-profile-shortcut">
+                        <span class="zen-profile-shortcut-title">Thư viện</span>
+                        <span class="zen-profile-shortcut-desc">Tiếp tục đọc các cuốn sách của bạn</span>
+                    </a>
+                    <a href="/Home/Settings" class="zen-profile-shortcut">
+                        <span class="zen-profile-shortcut-title">Cài đặt</span>
+                        <span class="zen-profile-shortcut-desc">Điều chỉnh trải nghiệm đọc</span>
+                    </a>
+                    <a href="/Home/Read/1" class="zen-profile-shortcut">
+                        <span class="zen-profile-shortcut-title">Đọc tiếp</span>
+                        <span class="zen-profile-shortcut-desc">Quay lại trang đọc sách gần nhất</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <section class="zen-profile-content">
+            <div class="zen-profile-card">
+                <div class="zen-settings-group">
+                    <h3 class="zen-settings-title">Thông tin tài khoản</h3>
+                    <div class="zen-settings-row">
+                        <div>
+                            <div class="zen-settings-label">Họ và tên</div>
+                            <div class="zen-settings-desc">Tên hiển thị trên toàn bộ hệ thống</div>
+                        </div>
+                        <span class="zen-strong-value">@userName</span>
+                    </div>
+                    <div class="zen-settings-row">
+                        <div>
+                            <div class="zen-settings-label">Email</div>
+                            <div class="zen-settings-desc">Dùng để đăng nhập và nhận thông báo</div>
+                        </div>
+                        <span class="zen-strong-value">@userEmail</span>
+                    </div>
+                    <div class="zen-settings-row">
+                        <div>
+                            <div class="zen-settings-label">Mật khẩu</div>
+                            <div class="zen-settings-desc">Thay đổi định kỳ để bảo mật tài khoản</div>
+                        </div>
+                        <button class="zen-btn zen-btn-ghost">Đổi mật khẩu</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="zen-profile-card">
+                <div class="zen-settings-group zen-settings-group-compact">
+                    <h3 class="zen-settings-title">Không gian đọc</h3>
+                    <div class="zen-settings-row">
+                        <div>
+                            <div class="zen-settings-label">Trạng thái thư viện</div>
+                            <div class="zen-settings-desc">Sách, audio và ghi chú sẽ được đồng bộ khi backend hoàn thành</div>
+                        </div>
+                        <span class="zen-strong-value">Đang phát triển</span>
+                    </div>
+                    <div class="zen-settings-row">
+                        <div>
+                            <div class="zen-settings-label">Hỏi đáp AI</div>
+                            <div class="zen-settings-desc">Chuẩn bị cho luồng chat theo nội dung từng cuốn sách</div>
+                        </div>
+                        <span class="zen-strong-value">Sẵn sàng thiết kế</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

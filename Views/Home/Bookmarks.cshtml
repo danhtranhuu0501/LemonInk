@@ -1,0 +1,266 @@
+@model BookmarkPageViewModel
+@{
+    ViewData["Title"] = "Đánh dấu";
+    var demoState = (Context.Request.Query["state"].ToString() ?? string.Empty).Trim().ToLowerInvariant();
+    var showLoading = demoState == "loading";
+    var showError = demoState == "error";
+    var showEmpty = demoState == "empty" || (!showLoading && !showError && Model.TotalSavedBooks == 0);
+    var spotlight = Model.ContinueReading.FirstOrDefault();
+}
+
+<div class="zen-container zen-bookmark-page">
+    <section class="zen-bookmark-hero">
+        <div class="zen-bookmark-hero-copy">
+            <span class="zen-bookmark-eyebrow">Kệ sách cá nhân</span>
+            <h1>Đánh dấu</h1>
+            <p>Giữ lại những cuốn sách bạn muốn quay lại, theo dõi phần đang đọc và lọc nhanh những mục có audio hoặc ghi chú.</p>
+
+            <div class="zen-bookmark-hero-actions">
+                <a href="/Home/Library" class="zen-btn zen-btn-primary">Khám phá thư viện</a>
+                <button type="button" class="zen-btn zen-btn-ghost" data-bookmark-reset>Đặt lại bộ lọc</button>
+            </div>
+        </div>
+
+        <div class="zen-bookmark-spotlight">
+            @if (showLoading)
+            {
+                @await Html.PartialAsync("_LoadingState", new UiStateViewModel
+                {
+                    Kind = UiStateKind.Loading,
+                    Kicker = "Kệ sách cá nhân",
+                    Title = "Đang nạp dấu trang",
+                    Description = "LemonInk đang đồng bộ các mục đã lưu, tiến độ đọc và những cuốn bạn muốn quay lại sau.",
+                    SkeletonCards = 2
+                })
+            }
+            else if (showError)
+            {
+                @await Html.PartialAsync("_ErrorState", new UiStateViewModel
+                {
+                    Kind = UiStateKind.Error,
+                    Kicker = "Đánh dấu",
+                    Title = "Không tải được dữ liệu đã lưu",
+                    Description = "Phần dấu trang đang gặp vấn đề tạm thời. Hãy thử tải lại trang sau hoặc quay lại thư viện.",
+                    Hint = "Khi backend hoàn thiện, state này sẽ dùng cho lỗi đồng bộ bookmark.",
+                    IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>",
+                    PrimaryActionText = "Tải lại trang",
+                    PrimaryActionUrl = "/Home/Bookmarks",
+                    SecondaryActionText = "Khám phá thư viện",
+                    SecondaryActionUrl = "/Home/Library"
+                })
+            }
+            else if (showEmpty || spotlight == null)
+            {
+                @await Html.PartialAsync("_EmptyState", new UiStateViewModel
+                {
+                    Kind = UiStateKind.Empty,
+                    Kicker = "Kệ sách cá nhân",
+                    Title = "Chưa có mục nào trong danh sách đánh dấu",
+                    Description = "Hãy lưu những cuốn bạn đang đọc, audio đang nghe hoặc các phần muốn quay lại sau để LemonInk sắp xếp gọn hơn.",
+                    Hint = "Bạn có thể xem trước state này bằng ?state=empty.",
+                    IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/></svg>",
+                    PrimaryActionText = "Khám phá thư viện",
+                    PrimaryActionUrl = "/Home/Library",
+                    SecondaryActionText = "Về trang chủ",
+                    SecondaryActionUrl = "/"
+                })
+            }
+            else
+            {
+                <span class="zen-bookmark-spotlight-label">Tiếp tục đọc gần nhất</span>
+                <div class="zen-bookmark-spotlight-card">
+                    <div class="zen-bookmark-spotlight-cover" style="background: @spotlight.CoverGradient;">
+                        <span class="zen-bookmark-spotlight-icon">@Html.Raw(spotlight.CoverSvg)</span>
+                        <span class="zen-bookmark-spotlight-badge">@spotlight.ProgressPercent%</span>
+                    </div>
+                    <div class="zen-bookmark-spotlight-copy">
+                        <span class="zen-bookmark-spotlight-category">@spotlight.Category</span>
+                        <h2>@spotlight.Title</h2>
+                        <p>@spotlight.Author</p>
+                        <div class="zen-bookmark-progress">
+                            <div class="zen-bookmark-progress-track">
+                                <span style="width: @spotlight.ProgressPercent%;"></span>
+                            </div>
+                            <strong>@spotlight.ProgressPercent%</strong>
+                        </div>
+                        <div class="zen-bookmark-spotlight-meta">
+                            <span>@spotlight.ProgressLabel</span>
+                            <span>@spotlight.LastOpenedLabel</span>
+                        </div>
+                        <a href="/Home/Read/@spotlight.BookId" class="zen-bookmark-spotlight-link">Tiếp tục đọc</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (!showLoading && !showError && !showEmpty)
+    {
+        <div class="zen-bookmark-stats">
+            <div class="zen-bookmark-stat">
+                <span class="zen-bookmark-stat-value">@Model.TotalSavedBooks</span>
+                <span class="zen-bookmark-stat-label">Mục đã lưu</span>
+            </div>
+            <div class="zen-bookmark-stat">
+                <span class="zen-bookmark-stat-value">@Model.ContinueReadingCount</span>
+                <span class="zen-bookmark-stat-label">Đang đọc</span>
+            </div>
+            <div class="zen-bookmark-stat">
+                <span class="zen-bookmark-stat-value">@Model.AudioReadyCount</span>
+                <span class="zen-bookmark-stat-label">Có audio</span>
+            </div>
+            <div class="zen-bookmark-stat">
+                <span class="zen-bookmark-stat-value">@Model.NotesCount</span>
+                <span class="zen-bookmark-stat-label">Có ghi chú</span>
+            </div>
+        </div>
+
+        <div class="zen-bookmark-toolbar">
+            <div class="zen-bookmark-search">
+                <svg class="zen-bookmark-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" class="zen-bookmark-search-input" data-bookmark-search placeholder="Tìm trong danh sách đã lưu..." />
+            </div>
+
+            <label class="zen-bookmark-sort">
+                <span>Sắp xếp</span>
+                <select class="zen-select" data-bookmark-sort>
+                    <option value="default">Mới lưu</option>
+                    <option value="progress-desc">Tiến độ cao</option>
+                    <option value="title-asc">Tên A-Z</option>
+                </select>
+            </label>
+
+            <button type="button" class="zen-bookmark-reset" data-bookmark-reset>
+                Đặt lại
+            </button>
+        </div>
+
+        <div class="zen-bookmark-filter-head">
+            <div>
+                <span class="zen-bookmark-filter-label">Lọc nhanh</span>
+                <div class="zen-categories zen-bookmark-chips">
+                    <button class="zen-category-chip is-active" data-bookmark-filter="Tất cả">Tất cả</button>
+                    <button class="zen-category-chip" data-bookmark-filter="Đang đọc">Đang đọc</button>
+                    <button class="zen-category-chip" data-bookmark-filter="Có audio">Có audio</button>
+                    <button class="zen-category-chip" data-bookmark-filter="Có ghi chú">Có ghi chú</button>
+                    <button class="zen-category-chip" data-bookmark-filter="Đã đọc xong">Đã đọc xong</button>
+                </div>
+            </div>
+
+            <span class="zen-bookmark-count" data-bookmark-count>@Model.TotalSavedBooks mục</span>
+        </div>
+
+        <section class="zen-bookmark-section" data-bookmark-section="continue">
+            <div class="zen-section-header">
+                <h2 class="zen-section-title">Tiếp tục đọc</h2>
+            </div>
+
+            <div class="zen-bookmark-continue-grid">
+                @foreach (var book in Model.ContinueReading)
+                {
+                    <a href="/Home/Read/@book.BookId"
+                       class="zen-bookmark-feature-card"
+                       data-bookmark-card
+                       data-bookmark-title="@book.Title"
+                       data-bookmark-author="@book.Author"
+                       data-bookmark-category="@book.Category"
+                       data-bookmark-status="@book.StatusLabel"
+                       data-bookmark-audio="@(book.HasAudio.ToString().ToLowerInvariant())"
+                       data-bookmark-notes="@(book.HasNotes.ToString().ToLowerInvariant())"
+                       data-bookmark-progress="@book.ProgressPercent"
+                       data-bookmark-order="@book.OrderIndex">
+                        <div class="zen-bookmark-feature-cover" style="background: @book.CoverGradient;">
+                            <span class="zen-bookmark-feature-icon">@Html.Raw(book.CoverSvg)</span>
+                            <span class="zen-bookmark-feature-badge">@book.ProgressPercent%</span>
+                        </div>
+
+                        <div class="zen-bookmark-feature-body">
+                            <div class="zen-bookmark-feature-topline">
+                                <span class="zen-bookmark-status">@book.StatusLabel</span>
+                                <span class="zen-bookmark-mini">@book.Category</span>
+                            </div>
+
+                            <h3>@book.Title</h3>
+                            <p>@book.Author</p>
+                            <div class="zen-bookmark-note">@book.NoteSnippet</div>
+
+                            <div class="zen-bookmark-progress">
+                                <div class="zen-bookmark-progress-track">
+                                    <span style="width: @book.ProgressPercent%;"></span>
+                                </div>
+                                <strong>@book.ProgressLabel</strong>
+                            </div>
+
+                            <div class="zen-bookmark-feature-meta">
+                                <span>@book.LastOpenedLabel</span>
+                                <span>@(book.HasAudio ? "Audio sẵn sàng" : "Chưa có audio")</span>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <section class="zen-bookmark-section" data-bookmark-section="saved">
+            <div class="zen-section-header">
+                <h2 class="zen-section-title">Đã lưu gần đây</h2>
+            </div>
+
+            <div class="zen-book-grid zen-bookmark-grid">
+                @foreach (var book in Model.SavedBooks)
+                {
+                    <a href="/Home/Read/@book.BookId"
+                       class="zen-book-card zen-bookmark-card"
+                       data-bookmark-card
+                       data-bookmark-title="@book.Title"
+                       data-bookmark-author="@book.Author"
+                       data-bookmark-category="@book.Category"
+                       data-bookmark-status="@book.StatusLabel"
+                       data-bookmark-audio="@(book.HasAudio.ToString().ToLowerInvariant())"
+                       data-bookmark-notes="@(book.HasNotes.ToString().ToLowerInvariant())"
+                       data-bookmark-progress="@book.ProgressPercent"
+                       data-bookmark-order="@book.OrderIndex">
+                        <div class="zen-book-card-cover zen-bookmark-card-cover" style="background: @book.CoverGradient;">
+                            <span class="zen-book-card-icon">@Html.Raw(book.CoverSvg)</span>
+                            <div class="zen-bookmark-badge">
+                                <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                            </div>
+                            <div class="zen-bookmark-card-tags">
+                                @if (book.HasAudio)
+                                {
+                                    <span>Audio</span>
+                                }
+                                @if (book.HasNotes)
+                                {
+                                    <span>Ghi chú</span>
+                                }
+                            </div>
+                        </div>
+
+                        <span class="zen-book-card-category">@book.Category</span>
+                        <h3 class="zen-book-card-title">@book.Title</h3>
+                        <p class="zen-book-card-author">@book.Author</p>
+                        <div class="zen-bookmark-note zen-bookmark-note--compact">@book.NoteSnippet</div>
+                        <div class="zen-book-card-meta">
+                            <span>@book.ReadingTimeMinutes phút đọc</span>
+                            <span>@book.StatusLabel</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <div class="zen-empty-state" data-bookmark-empty hidden>
+            <div class="zen-empty-state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <h2>Không có mục phù hợp</h2>
+            <p>Thử đổi từ khóa, bộ lọc hoặc sắp xếp để xem các mục đã lưu khác.</p>
+            <a href="/Home/Library" class="zen-btn zen-btn-primary">Khám phá thư viện</a>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/bookmarks.js"></script>
+}

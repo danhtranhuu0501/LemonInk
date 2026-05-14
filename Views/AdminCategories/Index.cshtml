@@ -1,0 +1,101 @@
+@model CategoryIndexViewModel
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "_AdminLayout";
+}
+
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+        <img src="/images/LemonInk.png?v=4" alt="LemonInk" class="admin-sidebar-logo" />
+        <span class="admin-sidebar-brand-badge">Admin</span>
+    </div>
+
+    <ul class="admin-nav">
+        <li class="admin-nav-section">Tổng quan</li>
+        <li>
+            <a asp-controller="Admin" asp-action="Index" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                Dashboard
+            </a>
+        </li>
+        <li class="admin-nav-section">Nội dung</li>
+        <li>
+            <a asp-controller="Admin" asp-action="Create" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm truyện mới
+            </a>
+        </li>
+        <li>
+            <a asp-controller="AdminCategories" asp-action="Index" class="admin-nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+                Categories
+            </a>
+        </li>
+    </ul>
+
+    <div class="zen-sidebar-footer">
+        <a href="/" class="admin-nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Về trang chủ
+        </a>
+    </div>
+</aside>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div>
+            <h1 class="admin-topbar-title">Category</h1>
+            <p class="admin-topbar-subtitle">Quản lý danh mục sách cho hệ thống admin.</p>
+        </div>
+        <div class="admin-topbar-actions">
+            <a asp-controller="AdminCategories" asp-action="Create" class="zen-btn zen-btn-primary">
+                <svg class="admin-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Tạo category
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["AdminSuccessMessage"] is string successMessage)
+    {
+        <div class="admin-alert admin-alert-success">@successMessage</div>
+    }
+
+    <div class="admin-table-card">
+        <div class="admin-table-header">
+            <span class="admin-table-title">Danh sách category</span>
+            <span class="admin-muted-count">@Model.Categories.Count category</span>
+        </div>
+
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="admin-panel">
+                <div class="admin-panel-title">Chưa có category nào.</div>
+                <p class="admin-topbar-subtitle">Tạo category đầu tiên để đồng bộ dữ liệu với database của chương trình.</p>
+            </div>
+        }
+        else
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tên category</th>
+                        <th>Mô tả</th>
+                        <th>Số sách</th>
+                        <th>Ngày tạo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr>
+                            <td class="title-cell">@category.CategoryName</td>
+                            <td>@(string.IsNullOrWhiteSpace(category.Description) ? "Chưa có mô tả" : category.Description)</td>
+                            <td>@category.BookCount</td>
+                            <td>@category.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

@@ -1,0 +1,48 @@
+<!-- Chat AI Panel -->
+<div id="zenChatPanel" class="zen-chat-panel" aria-label="Hỏi đáp AI">
+    <div class="zen-chat-header">
+        <div class="zen-chat-brand-mark">L</div>
+        <div class="zen-chat-header-copy">
+            <h2 class="zen-chat-header-title">LemonAI</h2>
+            <p class="zen-chat-header-desc">Hỏi đáp theo nội dung truyện</p>
+        </div>
+        <button id="zenChatClose" class="zen-chat-close" aria-label="Đóng">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="zen-chat-surface">
+        <div class="zen-chat-suggested" aria-label="Gợi ý câu hỏi nhanh">
+            <button type="button" class="zen-chat-chip" data-chat-suggest="Tóm tắt truyện này trong 3 ý chính">Tóm tắt nhanh</button>
+            <button type="button" class="zen-chat-chip" data-chat-suggest="Nhân vật chính trong truyện là ai?">Nhân vật chính</button>
+            <button type="button" class="zen-chat-chip" data-chat-suggest="Truyện này có gì nổi bật?">Điểm nổi bật</button>
+        </div>
+
+        <div class="zen-chat-thread">
+            <div id="zenChatMessages" class="zen-chat-messages">
+                <div class="zen-chat-message ai zen-chat-bubble-intro">
+                    <div class="zen-chat-avatar">L</div>
+                    <div class="zen-chat-bubble">
+                        <div class="zen-chat-bubble-label">LemonAI</div>
+                        <div class="zen-chat-bubble-text">Chào bạn, mình có thể tóm tắt truyện, giải thích nhân vật, chapter hoặc trả lời câu hỏi dựa trên nội dung hiện tại.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="zenChatForm" class="zen-chat-input-area">
+        <div class="zen-chat-input-shell">
+            <input id="zenChatInput" class="zen-chat-input" type="text" placeholder="Hỏi bất cứ điều gì về truyện..." autocomplete="off" />
+            <button id="zenChatSend" class="zen-chat-send" type="submit" aria-label="Gửi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>

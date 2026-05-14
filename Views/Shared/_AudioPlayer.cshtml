@@ -1,0 +1,101 @@
+@model ZenRead.Models.BookSummary
+
+<div id="zenAudioPlayer" class="zen-audio-player" aria-live="polite">
+    <div class="zen-audio-panel">
+        <div class="zen-audio-main">
+            <div class="zen-audio-copy">
+                <div class="zen-audio-kicker">Audio Reader</div>
+                <div class="zen-audio-heading-row">
+                    <div class="zen-audio-title">@Model.Title</div>
+                    <div class="zen-audio-heading-meta">
+                        <div id="zenAudioStatus" class="zen-audio-status">Sẵn sàng để nghe</div>
+                        <div class="zen-audio-panel-actions">
+                            <button id="zenAudioMinimize" class="zen-audio-icon-btn" type="button" aria-label="Thu gọn audio player" title="Thu gọn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="6" y1="12" x2="18" y2="12"></line>
+                                </svg>
+                            </button>
+                            <button id="zenAudioClose" class="zen-audio-icon-btn" type="button" aria-label="Tắt audio player" title="Tắt">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="zen-audio-actions">
+                <button id="zenAudioRewind" class="zen-audio-btn" aria-label="Tua lại 15 giây" title="Tua lại 15s">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        <text x="12" y="15.5" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">15</text>
+                    </svg>
+                </button>
+
+                <button id="zenAudioPlayBtn" class="zen-audio-btn zen-audio-btn-play play-btn" aria-label="Phát / Tạm dừng">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 3l14 9-14 9V3z" fill="currentColor" stroke="none"/>
+                    </svg>
+                </button>
+
+                <button id="zenAudioForward" class="zen-audio-btn" aria-label="Tua tới 15 giây" title="Tua tới 15s">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        <text x="12" y="15.5" text-anchor="middle" font-size="7" fill="currentColor" stroke="none" font-family="Inter, sans-serif" font-weight="600">15</text>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="zen-audio-timeline">
+            <div class="zen-audio-time">
+                <span id="zenAudioCurrentTime">00:00</span>
+                <span class="zen-audio-time-divider">/</span>
+                <span id="zenAudioTotalTime">@Model.ReadingTimeMinutes:00</span>
+            </div>
+
+            <div class="zen-audio-progress-shell">
+                <div class="zen-audio-progress">
+                    <div id="zenAudioProgressFill" class="zen-audio-progress-fill"></div>
+                </div>
+                <input
+                    id="zenAudioSeek"
+                    class="zen-audio-seek"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="1"
+                    aria-label="Chọn đoạn muốn nghe" />
+            </div>
+        </div>
+
+        <div class="zen-audio-footer">
+            <label class="zen-audio-field">
+                <span class="zen-audio-field-label">Giọng đọc</span>
+                <select id="zenAudioVoiceSelect" class="zen-audio-select" aria-label="Chọn giọng đọc">
+                    <option value="">Tự động chọn</option>
+                </select>
+            </label>
+
+            <label class="zen-audio-field">
+                <span class="zen-audio-field-label">Tốc độ</span>
+                <select id="zenAudioRateSelect" class="zen-audio-select" aria-label="Chọn tốc độ đọc">
+                    <option value="0.85">0.85x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.15">1.15x</option>
+                    <option value="1.3">1.3x</option>
+                </select>
+            </label>
+        </div>
+    </div>
+</div>
+
+<button id="zenAudioMiniPill" class="zen-audio-mini-pill" type="button" aria-label="Mở lại audio player">
+    <span class="zen-audio-mini-dot"></span>
+    <span class="zen-audio-mini-text">Mở lại Audio</span>
+</button>

@@ -1,0 +1,301 @@
+@model BookSummary
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["ReadingTitle"] = Model.Title;
+    var demoState = (Context.Request.Query["state"].ToString() ?? string.Empty).Trim().ToLowerInvariant();
+    var showLoading = demoState == "loading";
+    var showError = demoState == "error";
+    var showEmpty = demoState == "empty";
+    var chaptersCount = Model.Chapters.Count;
+    var hasPdf = Model.HasPdf && !string.IsNullOrWhiteSpace(Model.PdfUrl);
+    var hasChapters = Model.Chapters.Any();
+    var hasStructuredContent = hasChapters;
+    var canUseAudio = Model.ReadingTimeMinutes > 0;
+    var contentLabel = hasPdf && hasChapters
+        ? $"PDF + {chaptersCount} chương"
+        : hasPdf
+            ? "PDF trực tiếp"
+            : $"{chaptersCount} chương";
+}
+
+@if (showLoading)
+{
+    <div class="zen-reading-container">
+        @await Html.PartialAsync("_LoadingState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Loading,
+            Kicker = "Đang mở sách",
+            Title = "Đang dựng không gian đọc",
+            Description = "Bìa sách, mục lục và nội dung chương sẽ hiện ra ngay khi bản tóm tắt được tải xong.",
+            SkeletonCards = 3
+        })
+    </div>
+}
+else if (showError)
+{
+    <div class="zen-reading-container">
+        @await Html.PartialAsync("_ErrorState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Error,
+            Kicker = "Trang đọc",
+            Title = "Không tải được nội dung sách",
+            Description = "Có lỗi xảy ra trong quá trình mở cuốn sách này. Hãy thử tải lại hoặc quay về thư viện.",
+            Hint = "State này sẽ hữu ích cho lỗi API sách hoặc lỗi không tìm thấy tài nguyên.",
+            IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>",
+            PrimaryActionText = "Tải lại trang",
+            PrimaryActionUrl = "/Home/Read/1",
+            SecondaryActionText = "Về thư viện",
+            SecondaryActionUrl = "/Home/Library"
+        })
+    </div>
+}
+else if (showEmpty)
+{
+    <div class="zen-reading-container">
+        @await Html.PartialAsync("_EmptyState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Empty,
+            Kicker = "Trang đọc",
+            Title = "Chưa có nội dung sách để hiển thị",
+            Description = "Khi backend hoàn thiện, đây sẽ là nơi render bìa, mục lục, từng chương và phần audio của cuốn sách.",
+            Hint = "Bạn có thể test preview bằng ?state=empty.",
+            IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>",
+            PrimaryActionText = "Về thư viện",
+            PrimaryActionUrl = "/Home/Library",
+            SecondaryActionText = "Xem đánh dấu",
+            SecondaryActionUrl = "/Home/Bookmarks"
+        })
+    </div>
+}
+else
+{
+    <div class="zen-reading-container" data-ai-book-id="@Model.Id">
+        <div id="zenAiContext"
+             data-book-id="@Model.Id"
+             data-book-title="@Model.Title"
+             data-book-author="@Model.Author"
+             data-book-category="@Model.Category"
+             hidden></div>
+
+        @if (Model.CachedAiSummary != null)
+        {
+            <script id="zenAiSummaryPrefetch" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CachedAiSummary, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }))</script>
+        }
+
+        <aside class="zen-reading-toc-rail" aria-label="Mục lục sách">
+            <div class="zen-reading-toc-sticky">
+                <div class="zen-reading-aside-label">Mục lục</div>
+                <nav class="zen-reading-toc-list">
+                    @if (hasPdf)
+                    {
+                        <a href="#pdf-reader" class="zen-reading-toc-link" data-reading-toc-link>
+                            <span class="zen-reading-toc-title">
+                                <span class="toc-full">Bản PDF</span>
+                            </span>
+                            <span class="zen-reading-toc-meta">Xem trực tiếp trong hệ thống</span>
+                        </a>
+                    }
+                    @foreach (var chapter in Model.Chapters)
+                    {
+                        <a href="#chapter-@chapter.Number" class="zen-reading-toc-link" data-reading-toc-link>
+                            <span class="zen-reading-toc-title">
+                                <span class="toc-full">@chapter.Title</span>
+                            </span>
+                            <span class="zen-reading-toc-meta">Chương @chapter.Number · @chapter.ReadingTimeMinutes phút</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+        </aside>
+
+        <button id="zenReadingTocFab" class="zen-reading-toc-fab" type="button" aria-label="Mở mục lục">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 0 4 23.5z"></path>
+                <path d="M4 5.5A2.5 2.5 0 0 0 6.5 8H20"></path>
+            </svg>
+            <span>Mục lục</span>
+        </button>
+
+        <div class="zen-reading-shell">
+            <main class="zen-reading-main">
+                <section class="zen-reading-hero">
+                    <div class="zen-reading-hero-copy">
+                        <div class="zen-book-kicker">@Model.Category</div>
+                        <h1 class="zen-book-title">@Model.Title</h1>
+                        <div class="zen-book-author">@Model.Author</div>
+
+                        <div class="zen-book-meta">
+                            <div class="zen-book-meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                @Model.ReadingTimeMinutes phút đọc
+                            </div>
+                            <div class="zen-book-meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                @Model.Rating.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) / 10.0
+                            </div>
+                            <div class="zen-book-meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                @contentLabel
+                            </div>
+                        </div>
+
+                        <p class="zen-reading-lead">@Model.Introduction</p>
+
+                        <div class="zen-reading-hero-actions">
+                            @if (canUseAudio)
+                            {
+                                <button class="zen-btn zen-btn-ghost zen-reading-action" type="button" data-audio-toggle>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                    Nghe Audio
+                                </button>
+                            }
+                            <button class="zen-btn zen-btn-ghost zen-reading-action" type="button" data-ai-summary-open>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                Tóm tắt bằng AI
+                            </button>
+                            <button class="zen-btn zen-btn-ghost zen-reading-action" type="button" data-chat-open>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+                                Hỏi đáp AI
+                            </button>
+                            <button class="zen-btn zen-btn-ghost zen-reading-action" type="button" data-bookmark-save data-book-id="@Model.Id">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                                <span data-bookmark-label>Đánh dấu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <aside class="zen-reading-cover-rail" aria-label="Bìa sách">
+                        <div class="zen-reading-cover-card">
+                            <img src="@Model.CoverUrl" alt="Bìa sách @Model.Title" class="zen-reading-cover-image" />
+                        </div>
+                    </aside>
+                </section>
+
+                <section class="zen-reading-mode-switch" id="zenReadingModeSwitch">
+                    <div class="zen-reading-mode-copy">
+                        <div class="zen-reading-mode-kicker">Chế độ đọc</div>
+                        <p class="zen-reading-mode-caption">Chuyển nhanh giữa bản nội dung đầy đủ và bản AI tóm tắt để đọc theo nhịp phù hợp với bạn.</p>
+                    </div>
+                    <div class="zen-reading-mode-toggle" role="tablist" aria-label="Chế độ đọc">
+                        <button type="button" class="zen-reading-mode-btn is-active" data-reading-mode-trigger="full" aria-pressed="true">
+                            Bản đầy đủ
+                        </button>
+                        <button type="button" class="zen-reading-mode-btn" data-reading-mode-trigger="ai" aria-pressed="false">
+                            Bản AI tóm tắt
+                        </button>
+                    </div>
+                </section>
+
+                <section class="zen-ai-summary-shell" id="zenAiSummaryShell" hidden>
+                    <div class="zen-ai-summary-card">
+                        <div class="zen-ai-summary-header">
+                            <div>
+                                <div class="zen-ai-summary-kicker">AI Summary</div>
+                                <h2 class="zen-ai-summary-title">Tóm tắt nhanh truyện</h2>
+                            </div>
+                            <button type="button" class="zen-btn zen-btn-ghost zen-ai-summary-toggle" data-ai-summary-close>Ẩn</button>
+                        </div>
+                        <div class="zen-ai-summary-state" id="zenAiSummaryState">
+                            <div class="zen-ai-summary-loading">
+                                <div class="zen-skeleton-line zen-skeleton-line--lg"></div>
+                                <div class="zen-skeleton-line zen-skeleton-line--md"></div>
+                                <div class="zen-skeleton-line zen-skeleton-line--sm"></div>
+                            </div>
+                        </div>
+                        <div class="zen-ai-summary-content" id="zenAiSummaryContent" hidden></div>
+                    </div>
+                </section>
+
+                <section class="zen-ai-reading-shell" id="zenAiReadingShell" hidden>
+                    <div class="zen-ai-reading-card">
+                        <div class="zen-ai-reading-header">
+                            <div>
+                                <div class="zen-ai-reading-kicker">AI Reading Mode</div>
+                                <h2 class="zen-ai-reading-title">Đọc bản AI tóm tắt</h2>
+                            </div>
+                            <button type="button" class="zen-btn zen-btn-ghost zen-ai-reading-close" data-ai-reading-close>Ẩn</button>
+                        </div>
+                        <article class="zen-ai-reading-article" id="zenAiReadingContent"></article>
+                    </div>
+                </section>
+
+                <article class="zen-chapter-content" id="zenFullReadingContent">
+                    @if (hasPdf)
+                    {
+                        <section class="zen-pdf-reader" id="pdf-reader">
+                            <div class="zen-pdf-header">
+                                <div class="zen-pdf-header-left">
+                                    <span class="zen-pdf-badge">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                        PDF Viewer
+                                    </span>
+                                    <span class="zen-pdf-label">Tài liệu gốc</span>
+                                </div>
+                                <div class="zen-pdf-header-actions">
+                                    <button class="zen-pdf-action-btn" title="Phóng to" data-pdf-zoom="in">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                    </button>
+                                    <button class="zen-pdf-action-btn" title="Thu nhỏ" data-pdf-zoom="out">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                    </button>
+                                    <a href="@Model.PdfUrl" download class="zen-pdf-action-btn" title="Tải về">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="zen-pdf-viewer-wrapper">
+                                <div class="zen-pdf-viewer-container">
+                                    <iframe
+                                        src="@($"{Model.PdfUrl}#toolbar=0&navpanes=0&view=FitH&zoom=page-width")"
+                                        title="PDF reader for @Model.Title"
+                                        class="zen-pdf-viewer-frame"
+                                        loading="lazy">
+                                    </iframe>
+                                </div>
+                            </div>
+                        </section>
+
+                        @if (hasStructuredContent)
+                        {
+                            <div class="zen-chapter-divider"></div>
+                        }
+                    }
+
+                    @for (var i = 0; i < Model.Chapters.Count; i++)
+                    {
+                        var chapter = Model.Chapters[i];
+                        <section class="zen-chapter-section" id="chapter-@chapter.Number">
+                            <div class="zen-chapter-kicker">Chương @chapter.Number - @chapter.ReadingTimeMinutes phút đọc</div>
+                            <h2 class="zen-chapter-title">@chapter.Title</h2>
+                            @Html.Raw(chapter.Content)
+                        </section>
+
+                        if (i < Model.Chapters.Count - 1)
+                        {
+                            <div class="zen-chapter-divider"></div>
+                        }
+                    }
+
+                    @if (!hasPdf && !hasStructuredContent)
+                    {
+                        <section class="zen-reading-note">
+                            Cuốn sách này hiện chưa có nội dung để hiển thị. Hãy upload file PDF hoặc bổ sung nội dung chương trong hệ thống.
+                        </section>
+                    }
+                </article>
+            </main>
+        </div>
+    </div>
+}
+
+@if (!showLoading && !showError && !showEmpty && canUseAudio)
+{
+    @await Html.PartialAsync("_AudioPlayer", Model)
+}
+
+@section Scripts {
+    <script src="~/js/audio-player.js" asp-append-version="true"></script>
+    <script src="~/js/reading-toc.js" asp-append-version="true"></script>
+    <script src="~/js/ai-summary.js" asp-append-version="true"></script>
+    <script src="~/js/reading-bookmark.js" asp-append-version="true"></script>
+}

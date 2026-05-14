@@ -1,0 +1,215 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_AdminLayout";
+    var isAdmin = (ViewData["IsAdmin"] as bool?) ?? false;
+}
+
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+        <img src="/images/LemonInk.png?v=4" alt="LemonInk" class="admin-sidebar-logo" />
+        <span class="admin-sidebar-brand-badge">Admin</span>
+    </div>
+
+    <ul class="admin-nav">
+        <li class="admin-nav-section">Tổng quan</li>
+        <li>
+            <a asp-controller="Admin" asp-action="Index" class="admin-nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                Dashboard
+            </a>
+        </li>
+        @if (isAdmin)
+        {
+            <li class="admin-nav-section">Nội dung</li>
+            <li>
+                <a asp-controller="Admin" asp-action="Create" class="admin-nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Thêm truyện mới
+                </a>
+            </li>
+            <li>
+                <a asp-controller="AdminCategories" asp-action="Index" class="admin-nav-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+                    Categories
+                </a>
+            </li>
+        }
+    </ul>
+
+    <div class="zen-sidebar-footer">
+        <a href="/" class="admin-nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Về trang chủ
+        </a>
+    </div>
+</aside>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div>
+            <h1 class="admin-topbar-title">Dashboard</h1>
+            <p class="admin-topbar-subtitle">Tổng quan hoạt động nền tảng LemonInk</p>
+        </div>
+        <div class="admin-topbar-actions">
+            <button class="zen-btn zen-btn-ghost" data-action="refresh">
+                <svg class="admin-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Cập nhật
+            </button>
+            @if (isAdmin)
+            {
+                <a asp-controller="Admin" asp-action="Create" class="zen-btn zen-btn-primary">
+                    <svg class="admin-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Thêm truyện
+                </a>
+            }
+            else
+            {
+                <span class="admin-muted-count">Tài khoản hiện tại không có quyền tạo truyện.</span>
+            }
+        </div>
+    </div>
+
+    @if (TempData["AdminSuccessMessage"] is string successMessage)
+    {
+        <div class="admin-alert admin-alert-success">@successMessage</div>
+    }
+
+    <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+            <div class="admin-stat-header">
+                <span class="admin-stat-label">Tổng truyện</span>
+                <div class="admin-stat-icon books">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+            </div>
+            <div class="admin-stat-value">@Model.Stats.TotalBooks.ToString("N0")</div>
+            <div class="admin-stat-change positive">+24 tháng này</div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-header">
+                <span class="admin-stat-label">Người dùng</span>
+                <div class="admin-stat-icon users">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+            </div>
+            <div class="admin-stat-value">@Model.Stats.TotalUsers.ToString("N0")</div>
+            <div class="admin-stat-change positive">+<span data-decimal>@Model.Stats.GrowthPercentFormatted</span>% so với tháng trước</div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-header">
+                <span class="admin-stat-label">Điểm trung bình</span>
+                <div class="admin-stat-icon rating">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+            </div>
+            <div class="admin-stat-value"><span data-decimal>@Model.Stats.AvgRatingFormatted</span></div>
+            <div class="admin-stat-change positive">Tỷ lệ hoàn thành: <span data-decimal>@Model.Stats.CompletionRateFormatted</span>%</div>
+        </div>
+
+        <div class="admin-stat-card">
+            <div class="admin-stat-header">
+                <span class="admin-stat-label">Lượt đọc / tháng</span>
+                <div class="admin-stat-icon reads">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+            </div>
+            <div class="admin-stat-value">@Model.Stats.MonthlyReads.ToString("N0")</div>
+            <div class="admin-stat-change positive">Tăng trưởng ổn định</div>
+        </div>
+    </div>
+
+    <div class="admin-content-grid">
+        <div class="admin-table-card">
+            <div class="admin-table-header">
+                <span class="admin-table-title">Quản lý truyện</span>
+                <span class="admin-muted-count">@Model.Books.Count truyện</span>
+            </div>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tên truyện</th>
+                        <th>Tác giả</th>
+                        <th>Đánh giá</th>
+                        <th>Trạng thái</th>
+                        <th>Lượt xem</th>
+                        @if (isAdmin)
+                        {
+                            <th>Thao tác</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td class="title-cell">@book.Title</td>
+                            <td>@book.Author</td>
+                            <td class="rating-cell" data-decimal>@book.RatingFormatted</td>
+                            <td>
+                                <span class="admin-status-badge @book.StatusCssClass">@book.Status</span>
+                            </td>
+                            <td>@book.Views.ToString("N0")</td>
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div class="admin-table-actions">
+                                        <a href="/Admin/Edit/@book.Id" class="admin-link-btn">Sửa</a>
+                                        <form method="post" action="/Admin/Delete/@book.Id" onsubmit="return confirm('Bạn có chắc muốn xóa truyện này?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="admin-link-btn admin-link-btn-danger">Xóa</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="admin-side-panels">
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <span class="admin-panel-title">Thông báo</span>
+                    <span class="admin-panel-count">@Model.Notifications.Count(n => !n.IsRead) mới</span>
+                </div>
+                <div class="admin-notification-list">
+                    @foreach (var notif in Model.Notifications)
+                    {
+                        <div class="admin-notification-item @(notif.IsRead ? "" : "unread")">
+                            <div class="admin-notification-dot @notif.Type"></div>
+                            <div>
+                                <div class="admin-notification-text">@notif.Message</div>
+                                <div class="admin-notification-time" data-timestamp="@notif.Timestamp.ToString("o")">@notif.Timestamp.ToString("HH:mm")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <div class="admin-panel-header">
+                    <span class="admin-panel-title">Hoạt động gần đây</span>
+                </div>
+                <div class="admin-activity-list">
+                    @foreach (var activity in Model.RecentActivities)
+                    {
+                        <div class="admin-activity-item">
+                            <div class="admin-activity-dot"></div>
+                            <div>
+                                <div class="admin-activity-text">
+                                    <span class="admin-activity-action">@activity.Action:</span>
+                                    @activity.Detail
+                                </div>
+                                <div class="admin-activity-time" data-timestamp="@activity.Timestamp.ToString("o")">@activity.Timestamp.ToString("HH:mm")</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-container">
+    <a href="/" class="auth-back-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Quay lại trang chủ
+    </a>
+
+    <section class="auth-card">
+        <div class="auth-heading">
+            <span class="auth-eyebrow">Đăng nhập</span>
+            <h1 class="auth-title">Chào mừng trở lại</h1>
+            <p class="auth-subtitle">Mở tiếp thư viện, dấu trang và các phiên đọc đang dang dở của bạn.</p>
+        </div>
+
+        @if (ViewData["Error"] != null)
+        {
+            <div class="auth-alert">@ViewData["Error"]</div>
+        }
+
+        <div class="auth-social">
+            <a href="/Account/ExternalLogin?provider=google" class="auth-social-btn auth-social-google">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.4-1.7 4.1-5.5 4.1-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.8 3.6 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6 0 9.5-4.2 9.5-10.1 0-.7-.1-1.2-.2-1.7H12z"/>
+                    <path fill="#4285F4" d="M3.3 7.4 6.7 10c.9-2.7 3.4-4.6 5.3-4.6 1.9 0 3.2.8 3.9 1.5l2.7-2.6C16.8 3.6 14.6 2.5 12 2.5 8.1 2.5 4.8 4.8 3.3 7.4z" opacity=".9"/>
+                    <path fill="#FBBC05" d="M12 21.5c2.5 0 4.7-.8 6.2-2.2l-2.9-2.3c-.9.6-2 .9-3.3.9-2.6 0-4.8-1.7-5.6-4.1L3 16.5C4.5 19.5 7.9 21.5 12 21.5z"/>
+                    <path fill="#34A853" d="M6.4 13.8c-.2-.7-.3-1.2-.3-1.8s.1-1.1.3-1.8L3.3 7.4C2.8 8.6 2.5 10.2 2.5 12s.3 3.4.8 4.6l3.1-2.8z"/>
+                </svg>
+                <span>Tiếp tục với Google</span>
+            </a>
+            <a href="/Account/ExternalLogin?provider=apple" class="auth-social-btn auth-social-apple">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16.4 2.5c.1 1-.3 2-.9 2.8-.7.8-1.8 1.4-2.8 1.3-.1-1 .4-2 .9-2.7.7-.8 1.9-1.4 2.8-1.4Zm3.2 13.2c-.4.9-.6 1.2-1.1 2-.7 1-1.7 2.2-2.9 2.2-1.1 0-1.4-.7-2.8-.7-1.4 0-1.7.7-2.9.7-1.2 0-2.1-1.1-2.9-2-.9-1.2-1.7-3.2-1.7-5.1 0-3 2-4.6 3.9-4.6 1.1 0 2 .8 2.7.8.7 0 1.7-.9 3-.9 1 0 2.1.4 2.9 1.1-2.4 1.3-2 4.7.8 5.5Z" fill="currentColor"/>
+                </svg>
+                <span>Tiếp tục với Apple</span>
+            </a>
+        </div>
+
+        <div class="auth-divider">
+            <span>Hoặc dùng email</span>
+        </div>
+
+        <form method="post" action="/Account/Login" class="auth-form">
+            <div class="auth-form-group">
+                <label class="auth-label">Email</label>
+                <input type="email" name="email" class="auth-input" required placeholder="name@example.com" />
+            </div>
+            <div class="auth-form-group">
+                <div class="auth-label-row">
+                    <label class="auth-label">Mật khẩu</label>
+                    <a href="#">Quên mật khẩu?</a>
+                </div>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" class="auth-input" required placeholder="Nhập mật khẩu" />
+                    <button type="button" class="password-toggle" onclick="togglePassword(this, 'password')" aria-label="Hiện mật khẩu">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="auth-btn">Đăng nhập</button>
+        </form>
+
+        <div class="auth-links">
+            Chưa có tài khoản? <a href="/Account/Register">Đăng ký ngay</a>
+        </div>
+    </section>
+</div>

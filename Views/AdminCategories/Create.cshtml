@@ -1,0 +1,85 @@
+@model CreateCategoryViewModel
+@{
+    ViewData["Title"] = "Tạo Category";
+    Layout = "_AdminLayout";
+}
+
+<aside class="admin-sidebar">
+    <div class="admin-sidebar-brand">
+        <img src="/images/LemonInk.png?v=4" alt="LemonInk" class="admin-sidebar-logo" />
+        <span class="admin-sidebar-brand-badge">Admin</span>
+    </div>
+
+    <ul class="admin-nav">
+        <li class="admin-nav-section">Tổng quan</li>
+        <li>
+            <a asp-controller="Admin" asp-action="Index" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                Dashboard
+            </a>
+        </li>
+        <li class="admin-nav-section">Nội dung</li>
+        <li>
+            <a asp-controller="Admin" asp-action="Create" class="admin-nav-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm truyện mới
+            </a>
+        </li>
+        <li>
+            <a asp-controller="AdminCategories" asp-action="Index" class="admin-nav-link active">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+                Categories
+            </a>
+        </li>
+    </ul>
+
+    <div class="zen-sidebar-footer">
+        <a href="/" class="admin-nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Về trang chủ
+        </a>
+    </div>
+</aside>
+
+<div class="admin-main">
+    <div class="admin-topbar">
+        <div>
+            <h1 class="admin-topbar-title">Tạo Category</h1>
+            <p class="admin-topbar-subtitle">Thêm category mới và lưu trực tiếp vào database của chương trình.</p>
+        </div>
+        <div class="admin-topbar-actions">
+            <a asp-controller="AdminCategories" asp-action="Index" class="zen-btn zen-btn-ghost">Quay lại</a>
+        </div>
+    </div>
+
+    <div class="admin-form-card">
+        <form method="post" class="admin-form-grid" asp-action="Create">
+            @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="admin-validation-summary" style="grid-column: 1 / -1; background: #fee; border: 1px solid #fcc; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p style="color: #c00; margin: 4px 0;">@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <div class="admin-form-group admin-form-group-full">
+                <label asp-for="CategoryName" class="admin-form-label"></label>
+                <input asp-for="CategoryName" class="admin-form-input" placeholder="Ví dụ: Trinh thám, Kinh doanh, Cổ trang..." />
+            </div>
+
+            <div class="admin-form-group admin-form-group-full">
+                <label asp-for="Description" class="admin-form-label"></label>
+                <textarea asp-for="Description" class="admin-form-textarea" rows="5" placeholder="Mô tả ngắn cho category này"></textarea>
+            </div>
+
+            <div class="admin-form-actions admin-form-group-full">
+                <button type="submit" class="zen-btn zen-btn-primary">Tạo category</button>
+                <a asp-controller="AdminCategories" asp-action="Index" class="zen-btn zen-btn-ghost">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

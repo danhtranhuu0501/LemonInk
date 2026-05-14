@@ -1,0 +1,159 @@
+@model LibraryPageViewModel
+@{
+    ViewData["Title"] = "Thư viện";
+    var demoState = (Context.Request.Query["state"].ToString() ?? string.Empty).Trim().ToLowerInvariant();
+    var showLoading = demoState == "loading";
+    var showError = demoState == "error";
+    var showEmpty = demoState == "empty" || (!showLoading && !showError && Model.Books.Count == 0);
+    var categoriesCount = Model.Categories.Count(category => !string.Equals(category, "Tất cả", StringComparison.OrdinalIgnoreCase));
+    var avgReadingMinutes = Model.Books.Count > 0 ? Math.Round(Model.Books.Average(book => book.ReadingTimeMinutes)) : 0;
+    var currentCategory = (ViewBag.CurrentCategory as string) ?? "Tất cả";
+    var currentSearch = (ViewBag.CurrentSearch as string) ?? string.Empty;
+    var currentSort = (ViewBag.CurrentSort as string) ?? "default";
+}
+
+<div class="zen-container zen-library-page">
+    <section class="zen-library-hero">
+        <div class="zen-page-header zen-library-header">
+            <h1>Thư viện sách</h1>
+            @if (showLoading)
+            {
+                <div class="zen-library-meta-line zen-library-meta-line--loading" aria-hidden="true">
+                    <span class="zen-skeleton-chip"></span>
+                    <span class="zen-skeleton-chip zen-skeleton-chip--wide"></span>
+                    <span class="zen-skeleton-chip"></span>
+                </div>
+            }
+            else
+            {
+                <div class="zen-library-meta-line">
+                    <span>@Model.Books.Count cuốn sách</span>
+                    <span>@categoriesCount thể loại</span>
+                    <span>@avgReadingMinutes phút đọc trung bình</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (showLoading)
+    {
+        @await Html.PartialAsync("_LoadingState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Loading,
+            Kicker = "Thư viện sách",
+            Title = "Đang nạp danh sách sách",
+            Description = "LemonInk đang chuẩn bị những cuốn sách phù hợp nhất để bạn bắt đầu đọc ngay khi dữ liệu sẵn sàng.",
+            SkeletonCards = 8
+        })
+    }
+    else if (showError)
+    {
+        @await Html.PartialAsync("_ErrorState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Error,
+            Kicker = "Lỗi thư viện",
+            Title = "Không tải được danh sách sách",
+            Description = "Có vẻ dữ liệu thư viện đang tạm thời chưa sẵn sàng. Hãy thử tải lại sau hoặc quay về trang chủ.",
+            Hint = "Sau này backend hoàn thành, trạng thái này sẽ hiển thị khi API sách gặp sự cố.",
+            IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>",
+            PrimaryActionText = "Tải lại trang",
+            PrimaryActionUrl = "/Home/Library",
+            SecondaryActionText = "Về trang chủ",
+            SecondaryActionUrl = "/"
+        })
+    }
+    else if (showEmpty)
+    {
+        @await Html.PartialAsync("_EmptyState", new UiStateViewModel
+        {
+            Kind = UiStateKind.Empty,
+            Kicker = "Thư viện sách",
+            Title = "Chưa có cuốn sách nào để hiển thị",
+            Description = "Khi backend sẵn sàng, đây sẽ là nơi hiển thị toàn bộ sách được tóm tắt, sắp xếp theo thể loại, độ dài và mức độ phù hợp.",
+            Hint = "Bạn có thể xem thử các view này bằng cách thêm ?state=empty vào URL.",
+            IconSvg = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>",
+            PrimaryActionText = "Quay về trang chủ",
+            PrimaryActionUrl = "/",
+            SecondaryActionText = "Đánh dấu",
+            SecondaryActionUrl = "/Home/Bookmarks"
+        })
+    }
+    else
+    {
+        <div class="zen-library-toolbar">
+            <div class="zen-library-search">
+                <svg class="zen-library-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" class="zen-library-search-input" data-library-search placeholder="Tìm sách, tác giả hoặc chủ đề..." value="@currentSearch" />
+            </div>
+
+            <label class="zen-library-sort">
+                <span>Sắp xếp</span>
+                <select class="zen-select" data-library-sort>
+                    <option value="default" selected="@(currentSort == "default" ? "selected" : null)">Mới nhất</option>
+                    <option value="rating-desc" selected="@(currentSort == "rating-desc" ? "selected" : null)">Điểm cao nhất</option>
+                    <option value="time-asc" selected="@(currentSort == "time-asc" ? "selected" : null)">Đọc nhanh nhất</option>
+                    <option value="title-asc" selected="@(currentSort == "title-asc" ? "selected" : null)">Tên A-Z</option>
+                </select>
+            </label>
+
+            <button type="button" class="zen-library-reset" data-library-reset>
+                Đặt lại
+            </button>
+        </div>
+
+        <div class="zen-library-filters">
+            <div class="zen-library-filter-head">
+                <span class="zen-library-filter-label">Thể loại</span>
+                <span class="zen-library-filter-count" data-library-count>@Model.Books.Count cuốn sách</span>
+            </div>
+
+            <div class="zen-categories">
+                @foreach (var category in Model.Categories.Distinct(StringComparer.OrdinalIgnoreCase))
+                {
+                    var isActiveCategory = string.Equals(currentCategory, category, StringComparison.OrdinalIgnoreCase) ||
+                                           (string.IsNullOrWhiteSpace(currentCategory) && string.Equals(category, "Tất cả", StringComparison.OrdinalIgnoreCase));
+                    <button class="zen-category-chip @(isActiveCategory ? "is-active" : string.Empty)" data-library-category="@category">@category</button>
+                }
+            </div>
+        </div>
+
+        <div class="zen-book-grid zen-library-grid" data-library-grid>
+            @for (var index = 0; index < Model.Books.Count; index++)
+            {
+                var book = Model.Books[index];
+                <a href="/Home/Read/@book.Id"
+                   class="zen-book-card"
+                   data-library-card
+                   data-title="@book.Title"
+                   data-author="@book.Author"
+                   data-category="@book.Category"
+                   data-rating="@book.Rating.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                   data-reading-time="@book.ReadingTimeMinutes"
+                   data-index="@index">
+                    <div class="zen-book-card-cover" style="background: @book.CoverGradient;">
+                        <span class="zen-book-card-icon">@Html.Raw(book.CoverSvg)</span>
+                    </div>
+                    <span class="zen-book-card-category">@book.Category</span>
+                    <h3 class="zen-book-card-title">@book.Title</h3>
+                    <p class="zen-book-card-author">@book.Author</p>
+                    <div class="zen-book-card-meta">
+                        <span>@book.ReadingTimeMinutes phút đọc</span>
+                        <span>@book.Rating.ToString("0.0")/10</span>
+                    </div>
+                </a>
+            }
+        </div>
+
+        <div class="zen-empty-state" data-library-empty hidden>
+            <div class="zen-empty-state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <h2>Không tìm thấy sách phù hợp</h2>
+            <p>Thử đổi từ khóa, thể loại hoặc cách sắp xếp để xem nhiều lựa chọn hơn.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/library.js"></script>
+}

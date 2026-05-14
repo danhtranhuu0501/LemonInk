@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ZenRead")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cf2c1d36023e12a8d91bf12edb205f050607c6d4")]
 [assembly: System.Reflection.AssemblyProductAttribute("ZenRead")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ZenRead")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

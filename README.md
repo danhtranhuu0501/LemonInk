@@ -4,13 +4,20 @@
   <img src="wwwroot/images/LemonInk.png" alt="LemonInk Logo" width="200"/>
 </p>
 
-<p align="center">
-  <strong>Chắt lọc tinh hoa tri thức, để mỗi lần đọc đều đi thẳng vào phần đáng nhớ nhất.</strong>
-</p>
 
 ---
 
-## Hướng dẫn cài đặt từ đầu
+# Link test đã deploy trước : http://www.lemonink.somee.com/
+## Tài khoản Test
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@lemonink.app | 123456 |
+
+
+---
+
+## Hướng dẫn cài đặt chạy môi trường local 
 
 ### Bước 1: Yêu cầu hệ thống
 
@@ -38,12 +45,13 @@ Mở file `appsettings.json` và sửa connection string phù hợp với SQL Se
 ```
 
 
-### Bước 4: Cấu hình Gemini API (Optional)
+### Bước 4: Cấu hình Gemini API (Optional) Đã cấu hình sẵn API Key của gemini bản free nên mỗi ngày sẽ bị limit token
 
-Để sử dụng tính năng AI Chat:
+Để sử dụng tính năng AI Chat nhiều hơn :
 
 1. Lấy API Key tại [Google AI Studio](https://makersuite.google.com/app/apikey)
 2. Thêm vào `appsettings.json`:
+
 
 ```json
 "Gemini": {
@@ -74,29 +82,6 @@ dotnet run
 
 ---
 
-## Cấu hình nâng cao
-
-### appsettings.json
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=LemonInkDb;Trusted_Connection=True;TrustServerCertificate=True"
-  },
-  "Jwt": {
-    "SecretKey": "LemonInkSecretKey2024VeryLongAndSecureKeyAtLeast32Characters!",
-    "Issuer": "LemonInk",
-    "Audience": "LemonInkUsers",
-    "AccessTokenExpirationMinutes": 60,
-    "RefreshTokenExpirationDays": 30
-  },
-  "Gemini": {
-    "ApiKey": "YOUR_API_KEY",
-    "Model": "gemini-2.5-flash"
-  }
-}
-```
-
 ### Database Migration (Nâng cao)
 
 Database sẽ tự động được tạo và migrate khi chạy ứng dụng lần đầu. Các lệnh dưới đây chỉ cần dùng khi cần reset hoặc thêm migration mới:
@@ -118,12 +103,12 @@ dotnet ef database update
 
 ---
 
-## Tài khoản Test
+## Tài khoản Test 
 
 | Role | Email | Password |
 |------|-------|----------|
 | Admin | admin@lemonink.app | Admin123! |
-| User | user@lemonink.app | User123! |
+
 
 > Database sẽ tự động seed dữ liệu mẫu khi chạy lần đầu.
 
@@ -201,25 +186,5 @@ RefreshToken  → id, user_id, token, expires_at
 
 ---
 
-## Troubleshooting
-
-**Lỗi kết nối SQL Server**
-- Kiểm tra SQL Server đang chạy
-- Sửa connection string phù hợp với server của bạn
-
-**Lỗi Gemini API**
-- Lấy API key từ [Google AI Studio](https://makersuite.google.com/app/apikey)
-- Thêm vào `appsettings.json`
-
-**Migration lỗi**
-```bash
-rm -rf Migrations/
-dotnet ef migrations add InitialCreate
-dotnet ef database update
-```
-
----
-
 ## License
-
-Dự án học tập và phát triển cá nhân.
+Dự án học tập demo và phát triển cá nhân - Trần Hữu Danh 
